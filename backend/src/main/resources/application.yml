@@ -1,0 +1,60 @@
+spring:
+  application:
+    name: FindLove
+  profiles:
+    active: local
+
+server:
+  # 8080은 이 PC의 Oracle TNS Listener(TNSLSNR)가 사용 중이라 8090 사용
+  port: 8090
+  address: 0.0.0.0
+
+findlove:
+  # 프로젝트 내 사진 저장 폴더 (backend/uploads)
+  upload-dir: uploads
+  upload-url-prefix: /uploads
+  jwt:
+    secret: FindLoveDevSecretKeyMustBeAtLeast256BitsLongForHS256Algorithm!!
+    expiration-ms: 604800000
+
+---
+spring:
+  config:
+    activate:
+      on-profile: local
+  datasource:
+    url: jdbc:h2:mem:findlove;MODE=MySQL;DB_CLOSE_DELAY=-1
+    username: sa
+    password:
+    driver-class-name: org.h2.Driver
+  h2:
+    console:
+      enabled: true
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+    open-in-view: false
+    properties:
+      hibernate:
+        format_sql: true
+
+---
+spring:
+  config:
+    activate:
+      on-profile: mysql
+  datasource:
+    url: jdbc:mysql://localhost:3306/findlove?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Seoul
+    username: root
+    password: root
+    driver-class-name: com.mysql.cj.jdbc.Driver
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+    open-in-view: false
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.MySQLDialect
+        format_sql: true

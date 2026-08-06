@@ -1,0 +1,31 @@
+# Root
+.DS_Store
+Thumbs.db
+*.log
+.idea/
+.vscode/
+*.iml
+
+# Backend
+backend/.gradle/
+backend/build/
+backend/out/
+backend/bin/
+backend/*.db
+backend/uploads/photos/*
+!backend/uploads/photos/README.md
+
+# Mobile
+mobile/node_modules/
+mobile/.expo/
+mobile/dist/
+mobile/android/
+mobile/ios/
+mobile/*.jks
+mobile/*.keystore
+
+# Env / secrets
+.env
+.env.*
+!.env.example
+**/application-secret.yml
