@@ -1,0 +1,32 @@
+{
+  "expo": {
+    "name": "FindLove",
+    "slug": "findlove",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "splash": {
+      "image": "./assets/splash-icon.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#F7ECEF"
+    },
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "com.findlove.app"
+    },
+    "android": {
+      "package": "com.findlove.app",
+      "adaptiveIcon": {
+        "backgroundColor": "#F7ECEF",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false
+    },
+    "web": {
+      "favicon": "./assets/favicon.png"
+    }
+  }
+}
