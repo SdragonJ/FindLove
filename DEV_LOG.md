@@ -6,6 +6,25 @@
 
 ---
 
+## 2026-08-06 (GitHub)
+
+**작성:** AI  
+**요약:** GitHub 저장소 연결 및 푸시
+
+### 한 일
+
+- 로컬 `git init` + 초기 커밋
+- [SdragonJ/FindLove](https://github.com/SdragonJ/FindLove) public 저장소 생성·푸시
+- `mobile` 중첩 `.git` 제거 후 앱 소스 정상 포함
+
+### 다음에 할 일
+
+- [ ] 추가 테이블 설계 (좋아요, 매칭 등)
+- [ ] 사진 업로드 API
+- [ ] Expo Go 실기기 확인
+
+---
+
 ## 2026-08-06 (문서 정리 2)
 
 **작성:** AI  
