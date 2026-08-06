@@ -13,13 +13,30 @@ FindLove 실행 방법
 
 1) 백엔드 실행
 --------------
-cd c:\Project\FindLove\backend
-.\gradlew.bat bootRun
+방법 A — 터미널 (권장, 간단)
+  cd c:\Project\FindLove\backend
+  .\gradlew.bat bootRun
+
+방법 B — IntelliJ / Android Studio (Java IDE)
+  ※ 중요: FindLove 루트나 mobile 을 열면 Expo Android 빌드 에러가 납니다.
+     반드시 backend 폴더만 Gradle 프로젝트로 여세요.
+
+  1. File → Open → C:\Project\FindLove\backend 선택 (Open as Project)
+  2. Gradle 동기화 완료 대기
+  3. src/main/java/com/findlove/FindLoveApplication.java 열기
+  4. main 옆 초록 ▶ Run 'FindLoveApplication'
+  5. 성공 시 http://localhost:8090
+
+  포트가 이미 쓰이면 Run Configuration 에
+  VM options / Program arguments: --server.port=8090
+  (application.yml 기본이 이미 8090)
 
 성공 시: http://localhost:8090
 
 MySQL 사용 시:
 .\gradlew.bat bootRun --args="--spring.profiles.active=mysql"
+  IDE면 Active profiles 에 local 대신 mysql 지정
+
 
 데모 계정 (local 시드)
   이메일: jun@findlove.app
