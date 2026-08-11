@@ -9,41 +9,100 @@ import {
   View,
 } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
+import * as ImagePicker from 'expo-image-picker';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
+import { uploadPhoto } from '../api/upload';
 import { AppButton } from '../components/AppButton';
+import { PhotoPickColumn } from '../components/PhotoPickColumn';
 import { TextField } from '../components/TextField';
 import { useAuth } from '../context/AuthContext';
 import { colors, spacing } from '../theme/colors';
 import { typography } from '../theme/typography';
-import { Gender, Grade } from '../types';
+import { Gender } from '../types';
 import { RootStackParamList } from '../navigation/types';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Signup'>;
 
 export function SignupScreen({ navigation }: Props) {
   const { signup } = useAuth();
-  const [email, setEmail] = useState('');
+  const [loginId, setLoginId] = useState('');
   const [password, setPassword] = useState('');
   const [nickname, setNickname] = useState('');
-  const [birthDate, setBirthDate] = useState('1999-01-01');
+  const [birthDate, setBirthDate] = useState('');
+  const [job, setJob] = useState('');
+  const [residence, setResidence] = useState('');
   const [gender, setGender] = useState<Gender>('MALE');
-  const [grade, setGrade] = useState<Grade>('GOLD');
+  const [bio, setBio] = useState('');
+  const [photoUri, setPhotoUri] = useState<string | null>(null);
+  const [photoPath, setPhotoPath] = useState<string | undefined>();
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
+  const [photoUploading, setPhotoUploading] = useState(false);
+
+  const pickPhoto = async () => {
+    if (photoUploading) return;
+    const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
+    if (!permission.granted) {
+      setError('사진 접근 권한이 필요합니다.');
+      return;
+    }
+    const result = await ImagePicker.launchImageLibraryAsync({
+      mediaTypes: ['images'],
+      quality: 0.65,
+    });
+    if (result.canceled || !result.assets[0]?.uri) return;
+
+    const localUri = result.assets[0].uri;
+    setPhotoUri(localUri);
+    setPhotoUploading(true);
+    setError('');
+    try {
+      const name = loginId.trim() || 'photo';
+      const uploaded = await uploadPhoto(localUri, `${name}.jpg`);
+      setPhotoPath(uploaded.filePath);
+      setPhotoUri(uploaded.photoUrl);
+    } catch (e) {
+      setPhotoPath(undefined);
+      setError(e instanceof Error ? e.message : '사진 업로드 실패');
+    } finally {
+      setPhotoUploading(false);
+    }
+  };
 
   const onSubmit = async () => {
     setError('');
+    if (!loginId.trim() || !password) {
+      setError('아이디와 비밀번호를 입력하세요.');
+      return;
+    }
+    if (!nickname.trim()) {
+      setError('이름을 입력하세요.');
+      return;
+    }
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(birthDate.trim())) {
+      setError('생년월일은 YYYY-MM-DD 형식입니다. 예: 1998-03-12');
+      return;
+    }
+    if (!job.trim() || !residence.trim()) {
+      setError('직업과 거주지를 입력하세요.');
+      return;
+    }
+    if (photoUploading) {
+      setError('사진 업로드가 끝날 때까지 기다려 주세요.');
+      return;
+    }
     setLoading(true);
     try {
       await signup({
-        email: email.trim(),
+        loginId: loginId.trim(),
         password,
         nickname: nickname.trim(),
         gender,
-        birthDate,
-        grade,
-        photoPath: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=800',
-        bio: 'FindLove에서 만나요',
+        birthDate: birthDate.trim(),
+        job: job.trim(),
+        residence: residence.trim(),
+        bio: bio.trim() || undefined,
+        photoPath,
       });
     } catch (e) {
       setError(e instanceof Error ? e.message : '회원가입에 실패했습니다.');
@@ -60,49 +119,53 @@ export function SignupScreen({ navigation }: Props) {
       >
         <ScrollView contentContainerStyle={styles.inner} keyboardShouldPersistTaps="handled">
           <Text style={typography.title}>회원가입</Text>
-          <Text style={typography.subtitle}>프로필을 만들고 같은 등급의 소개를 받아보세요.</Text>
+          <Text style={typography.subtitle}>
+            아이디, 비밀번호, 이름, 생년월일, 직업, 거주지, 성별, 소개, 사진을 입력하세요.
+          </Text>
 
           <View style={styles.form}>
-            <TextField label="이메일" autoCapitalize="none" value={email} onChangeText={setEmail} />
+            <TextField label="아이디" autoCapitalize="none" value={loginId} onChangeText={setLoginId} />
             <TextField label="비밀번호" secureTextEntry value={password} onChangeText={setPassword} />
-            <TextField label="닉네임" value={nickname} onChangeText={setNickname} />
-            <TextField
-              label="생년월일 (YYYY-MM-DD)"
-              value={birthDate}
-              onChangeText={setBirthDate}
-              autoCapitalize="none"
-            />
 
-            <Text style={typography.label}>성별</Text>
-            <View style={styles.row}>
-              {(['MALE', 'FEMALE'] as Gender[]).map((g) => (
-                <Pressable
-                  key={g}
-                  onPress={() => setGender(g)}
-                  style={[styles.chip, gender === g && styles.chipOn]}
-                >
-                  <Text style={[styles.chipText, gender === g && styles.chipTextOn]}>
-                    {g === 'MALE' ? '남성' : '여성'}
-                  </Text>
-                </Pressable>
-              ))}
-            </View>
-
-            <Text style={typography.label}>등급</Text>
-            <View style={styles.row}>
-              {(['BRONZE', 'SILVER', 'GOLD'] as Grade[]).map((g) => (
-                <Pressable
-                  key={g}
-                  onPress={() => setGrade(g)}
-                  style={[styles.chip, grade === g && styles.chipOn]}
-                >
-                  <Text style={[styles.chipText, grade === g && styles.chipTextOn]}>{g}</Text>
-                </Pressable>
-              ))}
+            <View style={styles.topRow}>
+              <PhotoPickColumn uri={photoUri} onChangePress={pickPhoto} uploading={photoUploading} />
+              <View style={styles.fields}>
+                <TextField label="이름" value={nickname} onChangeText={setNickname} />
+                <TextField
+                  label="생년월일 (YYYY-MM-DD)"
+                  value={birthDate}
+                  onChangeText={setBirthDate}
+                  placeholder="1998-03-12"
+                  autoCapitalize="none"
+                />
+                <TextField label="직업" value={job} onChangeText={setJob} />
+                <TextField label="거주지" value={residence} onChangeText={setResidence} />
+                <Text style={typography.label}>성별</Text>
+                <View style={styles.row}>
+                  {(['MALE', 'FEMALE'] as Gender[]).map((g) => (
+                    <Pressable
+                      key={g}
+                      onPress={() => setGender(g)}
+                      style={[styles.chip, gender === g && styles.chipOn]}
+                    >
+                      <Text style={[styles.chipText, gender === g && styles.chipTextOn]}>
+                        {g === 'MALE' ? '남' : '여'}
+                      </Text>
+                    </Pressable>
+                  ))}
+                </View>
+                <TextField
+                  label="자기소개"
+                  value={bio}
+                  onChangeText={setBio}
+                  multiline
+                  style={{ height: 80, textAlignVertical: 'top', paddingTop: 12 }}
+                />
+              </View>
             </View>
 
             {!!error && <Text style={styles.error}>{error}</Text>}
-            <AppButton label="시작하기" onPress={onSubmit} loading={loading} />
+            <AppButton label="가입하기" onPress={onSubmit} loading={loading} />
             <Pressable onPress={() => navigation.goBack()} style={styles.linkWrap}>
               <Text style={styles.link}>이미 계정이 있어요</Text>
             </Pressable>
@@ -122,6 +185,12 @@ const styles = StyleSheet.create({
     gap: spacing.md,
   },
   form: { gap: spacing.md, marginTop: spacing.md },
+  topRow: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: spacing.md,
+  },
+  fields: { flex: 1, gap: spacing.sm },
   row: { flexDirection: 'row', gap: spacing.sm, flexWrap: 'wrap' },
   chip: {
     paddingHorizontal: 14,
@@ -131,21 +200,10 @@ const styles = StyleSheet.create({
     borderColor: colors.mist,
     backgroundColor: colors.white,
   },
-  chipOn: {
-    backgroundColor: colors.ink,
-    borderColor: colors.ink,
-  },
-  chipText: {
-    ...typography.body,
-    color: colors.inkSoft,
-  },
-  chipTextOn: {
-    color: colors.white,
-  },
-  error: {
-    ...typography.body,
-    color: colors.danger,
-  },
+  chipOn: { backgroundColor: colors.ink, borderColor: colors.ink },
+  chipText: { ...typography.body, color: colors.inkSoft },
+  chipTextOn: { color: colors.white },
+  error: { ...typography.body, color: colors.danger },
   linkWrap: { alignItems: 'center', paddingVertical: spacing.sm },
   link: { ...typography.body, color: colors.roseDeep },
 });

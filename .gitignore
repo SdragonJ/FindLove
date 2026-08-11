@@ -23,6 +23,8 @@ mobile/android/
 mobile/ios/
 mobile/*.jks
 mobile/*.keystore
+mobile/.env
+mobile/.env.local
 
 # Env / secrets
 .env

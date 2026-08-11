@@ -1,4 +1,4 @@
-import React, { useCallback, useState } from 'react';
+import React, { useCallback, useRef, useState } from 'react';
 import {
   ActivityIndicator,
   Pressable,
@@ -6,8 +6,10 @@ import {
   Text,
   View,
 } from 'react-native';
+import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useFocusEffect } from '@react-navigation/native';
+import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { fetchRecommendations } from '../api/recommend';
 import { AppButton } from '../components/AppButton';
 import { ProfileCardView } from '../components/ProfileCardView';
@@ -15,33 +17,104 @@ import { useAuth } from '../context/AuthContext';
 import { colors, spacing } from '../theme/colors';
 import { typography } from '../theme/typography';
 import { ProfileCard } from '../types';
+import { RootStackParamList } from '../navigation/types';
 
-export function HomeScreen() {
+const BATCH = 5;
+
+function prefetchPhotos(list: ProfileCard[]) {
+  for (const p of list) {
+    if (p.photoUrl) {
+      Image.prefetch(p.photoUrl).catch(() => undefined);
+    }
+  }
+}
+
+type Props = NativeStackScreenProps<RootStackParamList, 'Home'>;
+
+export function HomeScreen({ navigation }: Props) {
   const { user, logout } = useAuth();
-  const [profile, setProfile] = useState<ProfileCard | null>(null);
+  const [queue, setQueue] = useState<ProfileCard[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const fetching = useRef(false);
+  const hasLoadedRef = useRef(false);
 
-  const load = useCallback(async () => {
-    if (!user?.token) return;
+  const fetchBatch = useCallback(async (): Promise<ProfileCard[]> => {
+    if (!user?.token) return [];
+    const list = await fetchRecommendations(user.token, BATCH);
+    prefetchPhotos(list);
+    return list;
+  }, [user?.token]);
+
+  const loadInitial = useCallback(async () => {
+    if (!user?.token) {
+      setLoading(false);
+      setError('로그인이 필요합니다.');
+      return;
+    }
     setLoading(true);
     setError('');
     try {
-      const list = await fetchRecommendations(user.token, 1);
-      setProfile(list[0] ?? null);
+      setQueue(await fetchBatch());
+      hasLoadedRef.current = true;
     } catch (e) {
-      setProfile(null);
       setError(e instanceof Error ? e.message : '소개를 불러오지 못했습니다.');
     } finally {
       setLoading(false);
     }
-  }, [user?.token]);
+  }, [user?.token, fetchBatch]);
 
+  const onNext = useCallback(async () => {
+    if (!user?.token || fetching.current) return;
+    setError('');
+
+    if (queue.length > 1) {
+      const rest = queue.slice(1);
+      setQueue(rest);
+      // 뒤에서 미리 보충
+      if (rest.length <= 2) {
+        fetching.current = true;
+        try {
+          const more = await fetchBatch();
+          setQueue((prev) => {
+            const ids = new Set(prev.map((p) => p.id));
+            const merged = [...prev];
+            for (const p of more) {
+              if (!ids.has(p.id)) merged.push(p);
+            }
+            return merged;
+          });
+        } catch {
+          // 큐에 남아 있으면 무시
+        } finally {
+          fetching.current = false;
+        }
+      }
+      return;
+    }
+
+    setLoading(true);
+    fetching.current = true;
+    try {
+      const next = await fetchBatch();
+      setQueue(next);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : '소개를 불러오지 못했습니다.');
+    } finally {
+      fetching.current = false;
+      setLoading(false);
+    }
+  }, [user?.token, queue, fetchBatch]);
+
+  // 내 정보 등에서 돌아와도 추천을 다시 안 불러옴 (다음 소개 누를 때만 변경)
   useFocusEffect(
     useCallback(() => {
-      load();
-    }, [load]),
+      if (hasLoadedRef.current) return;
+      loadInitial();
+    }, [loadInitial]),
   );
+
+  const profile = queue[0] ?? null;
 
   return (
     <LinearGradient colors={[colors.ink, '#2A1F24', colors.ink]} style={styles.root}>
@@ -49,29 +122,39 @@ export function HomeScreen() {
         <View>
           <Text style={styles.brand}>FindLove</Text>
           <Text style={styles.hello}>
-            {user?.nickname} · {user?.grade}
+            {user?.nickname} · {user?.grade === 'GOLD' ? '골드' : user?.grade === 'SILVER' ? '실버' : '브론즈'}
           </Text>
         </View>
-        <Pressable onPress={logout} hitSlop={8}>
-          <Text style={styles.logoutText}>로그아웃</Text>
-        </Pressable>
+        <View style={styles.headerActions}>
+          <Pressable onPress={() => navigation.navigate('MyProfile')} hitSlop={8}>
+            <Text style={styles.profileText}>내 정보</Text>
+          </Pressable>
+          <Pressable onPress={logout} hitSlop={8}>
+            <Text style={styles.logoutText}>로그아웃</Text>
+          </Pressable>
+        </View>
       </View>
 
       <View style={styles.cardArea}>
-        {loading ? (
-          <ActivityIndicator size="large" color={colors.blush} />
-        ) : profile ? (
+        {profile ? (
           <ProfileCardView profile={profile} />
+        ) : loading ? (
+          <ActivityIndicator size="large" color={colors.blush} />
         ) : (
           <View style={styles.empty}>
             <Text style={styles.emptyTitle}>아직 소개할 상대가 없어요</Text>
-            <Text style={styles.emptyBody}>{error || '같은 등급의 상대가 생기면 여기에 표시됩니다.'}</Text>
+            <Text style={styles.emptyBody}>{error || '상대가 생기면 여기에 표시됩니다.'}</Text>
           </View>
         )}
       </View>
 
       <View style={styles.actions}>
-        <AppButton label="다음 소개" onPress={load} loading={loading} style={styles.next} />
+        <AppButton
+          label="다음 소개"
+          onPress={onNext}
+          loading={loading && !profile}
+          style={styles.next}
+        />
       </View>
     </LinearGradient>
   );
@@ -99,6 +182,15 @@ const styles = StyleSheet.create({
     ...typography.label,
     color: colors.blush,
     marginTop: 2,
+  },
+  headerActions: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.md,
+  },
+  profileText: {
+    ...typography.label,
+    color: colors.blush,
   },
   logoutText: {
     ...typography.label,

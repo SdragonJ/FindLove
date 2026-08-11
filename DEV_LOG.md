@@ -6,6 +6,63 @@
 
 ---
 
+## 2026-08-11 (다른 네트워크)
+
+**작성:** AI  
+**요약:** 모바일 데이터/다른 Wi-Fi 접속용 API 터널 지원
+
+### 한 일
+
+- `EXPO_PUBLIC_API_URL` 로 터널 URL 지정 가능
+- `scripts/start-api-tunnel.ps1` (Cloudflare Quick Tunnel)
+- `mobile/.env.example`, 실행.txt에 같은 Wi-Fi / 터널 두 가지 안내
+
+### 사용 요약
+
+- 같은 Wi-Fi: Expo `--lan` (기존)
+- 다른 네트워크: API tunnel + Expo `--tunnel` + `.env`에 URL
+
+---
+
+## 2026-08-11
+
+**작성:** 나+AI  
+**요약:** 아이디 로그인·회원가입(사진)·관리자 회원관리 + MySQL findlove
+
+### 한 일
+
+- 로그인: 이메일 → **아이디/비밀번호**
+- 회원가입: 아이디, 비밀번호, 성별, 자기소개, 사진 업로드
+- 관리자 `admin`/`admin` → 회원 목록·수정
+- `POST /api/uploads/photo`, Admin API
+- 기본 프로파일 `mysql` (findlove / findlove / 1234)
+
+### 테스트
+
+- 일반: `jun` / `demo1234`
+- 관리자: `admin` / `admin`
+- 백엔드 재시작 후 Expo Reload
+
+---
+
+## 2026-08-06 (API IP 자동)
+
+**작성:** AI  
+**요약:** Expo Metro host 기반 API Base URL 자동 인식
+
+### 한 일
+
+- `getApiBaseUrl()`: Expo Go가 연결된 PC LAN IP + `:8090` 자동
+- 요청마다 host 재해석, 연결 실패 시 타임아웃 메시지
+- `env.ts` 수동 IP 수정 불필요 (개발 시)
+
+### 보안 메모
+
+- 개발용: 이미 QR로 붙은 같은 PC 주소만 재사용 (새 공개 노출 없음)
+- 배포(APK/스토어) 시에는 `EXPO_PUBLIC_API_URL` 로 HTTPS 서버 고정 권장
+
+---
+
 ## 2026-08-06 (GitHub)
 
 **작성:** AI  

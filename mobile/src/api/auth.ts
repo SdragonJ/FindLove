@@ -1,10 +1,10 @@
 import { apiRequest } from './client';
 import { AuthUser, SignupPayload } from '../types';
 
-export function login(email: string, password: string) {
+export function login(loginId: string, password: string) {
   return apiRequest<AuthUser>('/api/auth/login', {
     method: 'POST',
-    body: { email, password },
+    body: { loginId, password },
   });
 }
 

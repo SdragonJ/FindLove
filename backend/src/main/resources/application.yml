@@ -2,7 +2,11 @@ spring:
   application:
     name: FindLove
   profiles:
-    active: local
+    active: mysql
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 12MB
 
 server:
   # 8080은 이 PC의 Oracle TNS Listener(TNSLSNR)가 사용 중이라 8090 사용
@@ -46,8 +50,8 @@ spring:
       on-profile: mysql
   datasource:
     url: jdbc:mysql://localhost:3306/findlove?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Seoul
-    username: root
-    password: root
+    username: findlove
+    password: 1234
     driver-class-name: com.mysql.cj.jdbc.Driver
   jpa:
     hibernate:

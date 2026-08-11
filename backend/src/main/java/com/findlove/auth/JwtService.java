@@ -22,12 +22,13 @@ public class JwtService {
 		this.expirationMs = expirationMs;
 	}
 
-	public String createToken(Long userId, String email) {
+	public String createToken(Long accountId, String loginId, String role) {
 		Date now = new Date();
 		Date expiry = new Date(now.getTime() + expirationMs);
 		return Jwts.builder()
-				.subject(String.valueOf(userId))
-				.claim("email", email)
+				.subject(String.valueOf(accountId))
+				.claim("loginId", loginId)
+				.claim("role", role)
 				.issuedAt(now)
 				.expiration(expiry)
 				.signWith(key)

@@ -23,6 +23,7 @@ public class WebConfig implements WebMvcConfigurer {
 			location = location + "/";
 		}
 		registry.addResourceHandler("/uploads/**")
-				.addResourceLocations(location);
+				.addResourceLocations(location)
+				.setCachePeriod(86_400);
 	}
 }

@@ -58,6 +58,14 @@ public class Member {
 	@Column(length = 4)
 	private String mbti;
 
+	/** 직업 */
+	@Column(length = 60)
+	private String job;
+
+	/** 거주지 */
+	@Column(length = 80)
+	private String residence;
+
 	@Column(nullable = false, updatable = false)
 	private LocalDateTime createdAt;
 

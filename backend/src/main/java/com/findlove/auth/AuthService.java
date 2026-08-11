@@ -7,6 +7,7 @@ import com.findlove.common.ApiException;
 import com.findlove.config.PhotoUrlResolver;
 import com.findlove.domain.account.Account;
 import com.findlove.domain.account.AccountRepository;
+import com.findlove.domain.account.AccountRole;
 import com.findlove.domain.member.Grade;
 import com.findlove.domain.member.Member;
 import com.findlove.domain.member.MemberPhoto;
@@ -44,14 +45,18 @@ public class AuthService {
 
 	@Transactional
 	public AuthResponse signup(SignupRequest request) {
-		String email = request.email().trim().toLowerCase();
-		if (accountRepository.existsByEmail(email)) {
-			throw new ApiException(HttpStatus.CONFLICT, "이미 사용 중인 이메일입니다.");
+		String loginId = request.loginId().trim();
+		if ("admin".equalsIgnoreCase(loginId)) {
+			throw new ApiException(HttpStatus.BAD_REQUEST, "사용할 수 없는 아이디입니다.");
+		}
+		if (accountRepository.existsByLoginId(loginId)) {
+			throw new ApiException(HttpStatus.CONFLICT, "이미 사용 중인 아이디입니다.");
 		}
 
 		Account account = accountRepository.save(Account.builder()
-				.email(email)
+				.loginId(loginId)
 				.password(passwordEncoder.encode(request.password()))
+				.role(AccountRole.USER)
 				.build());
 
 		Member member = memberRepository.save(Member.builder()
@@ -59,7 +64,9 @@ public class AuthService {
 				.nickname(request.nickname().trim())
 				.gender(request.gender())
 				.birthDate(request.birthDate())
-				.grade(request.grade() != null ? request.grade() : Grade.BRONZE)
+				.grade(Grade.BRONZE)
+				.job(request.job().trim())
+				.residence(request.residence().trim())
 				.bio(blankToNull(request.bio()))
 				.build());
 
@@ -78,11 +85,11 @@ public class AuthService {
 
 	@Transactional(readOnly = true)
 	public AuthResponse login(LoginRequest request) {
-		Account account = accountRepository.findByEmail(request.email().trim().toLowerCase())
-				.orElseThrow(() -> new ApiException(HttpStatus.UNAUTHORIZED, "이메일 또는 비밀번호가 올바르지 않습니다."));
+		Account account = accountRepository.findByLoginId(request.loginId().trim())
+				.orElseThrow(() -> new ApiException(HttpStatus.UNAUTHORIZED, "아이디 또는 비밀번호가 올바르지 않습니다."));
 
 		if (!passwordEncoder.matches(request.password(), account.getPassword())) {
-			throw new ApiException(HttpStatus.UNAUTHORIZED, "이메일 또는 비밀번호가 올바르지 않습니다.");
+			throw new ApiException(HttpStatus.UNAUTHORIZED, "아이디 또는 비밀번호가 올바르지 않습니다.");
 		}
 
 		Member member = memberRepository.findByAccountId(account.getId())
@@ -92,7 +99,10 @@ public class AuthService {
 	}
 
 	private AuthResponse toAuthResponse(Account account, Member member) {
-		String token = jwtService.createToken(account.getId(), account.getEmail());
+		String token = jwtService.createToken(
+				account.getId(),
+				account.getLoginId(),
+				account.getRole().name());
 		String photoUrl = memberPhotoRepository
 				.findFirstByMemberIdAndIsPrimaryTrueOrderBySortOrderAsc(member.getId())
 				.or(() -> memberPhotoRepository.findFirstByMemberIdOrderBySortOrderAsc(member.getId()))
@@ -103,11 +113,13 @@ public class AuthService {
 		return new AuthResponse(
 				token,
 				account.getId(),
-				account.getEmail(),
+				account.getLoginId(),
 				member.getNickname(),
 				member.getGender(),
 				member.getGrade(),
-				photoUrl);
+				photoUrl,
+				member.getBio(),
+				account.getRole());
 	}
 
 	private String blankToNull(String value) {

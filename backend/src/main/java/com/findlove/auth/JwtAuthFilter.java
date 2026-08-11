@@ -2,6 +2,7 @@ package com.findlove.auth;
 
 import com.findlove.domain.account.Account;
 import com.findlove.domain.account.AccountRepository;
+import com.findlove.domain.account.AccountRole;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -38,10 +39,11 @@ public class JwtAuthFilter extends OncePerRequestFilter {
 				Long accountId = jwtService.parseUserId(token);
 				Account account = accountRepository.findById(accountId).orElse(null);
 				if (account != null) {
+					String roleName = account.getRole() == AccountRole.ADMIN ? "ROLE_ADMIN" : "ROLE_USER";
 					UsernamePasswordAuthenticationToken auth = new UsernamePasswordAuthenticationToken(
 							account,
 							null,
-							List.of(new SimpleGrantedAuthority("ROLE_USER")));
+							List.of(new SimpleGrantedAuthority(roleName)));
 					SecurityContextHolder.getContext().setAuthentication(auth);
 				}
 			} catch (Exception ignored) {

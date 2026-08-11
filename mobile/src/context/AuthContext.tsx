@@ -1,14 +1,15 @@
 import React, { createContext, useContext, useEffect, useMemo, useState } from 'react';
-import * as SecureStore from 'expo-secure-store';
 import { login as loginApi, signup as signupApi } from '../api/auth';
+import { storageDelete, storageGet, storageSet } from '../storage/authStorage';
 import { AuthUser, SignupPayload } from '../types';
 
 type AuthContextValue = {
   user: AuthUser | null;
   loading: boolean;
-  login: (email: string, password: string) => Promise<void>;
+  login: (loginId: string, password: string) => Promise<void>;
   signup: (payload: SignupPayload) => Promise<void>;
   logout: () => Promise<void>;
+  updateUser: (patch: Partial<AuthUser>) => Promise<void>;
 };
 
 const STORAGE_KEY = 'findlove.auth';
@@ -21,10 +22,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     (async () => {
       try {
-        const raw = await SecureStore.getItemAsync(STORAGE_KEY);
+        const raw = await storageGet(STORAGE_KEY);
         if (raw) {
           setUser(JSON.parse(raw) as AuthUser);
         }
+      } catch {
+        // ignore corrupt storage
       } finally {
         setLoading(false);
       }
@@ -34,9 +37,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const persist = async (next: AuthUser | null) => {
     setUser(next);
     if (next) {
-      await SecureStore.setItemAsync(STORAGE_KEY, JSON.stringify(next));
+      await storageSet(STORAGE_KEY, JSON.stringify(next));
     } else {
-      await SecureStore.deleteItemAsync(STORAGE_KEY);
+      await storageDelete(STORAGE_KEY);
     }
   };
 
@@ -44,8 +47,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     () => ({
       user,
       loading,
-      async login(email, password) {
-        const result = await loginApi(email, password);
+      async login(loginId, password) {
+        const result = await loginApi(loginId, password);
         await persist(result);
       },
       async signup(payload) {
@@ -54,6 +57,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       },
       async logout() {
         await persist(null);
+      },
+      async updateUser(patch) {
+        if (!user) return;
+        await persist({ ...user, ...patch });
       },
     }),
     [user, loading],

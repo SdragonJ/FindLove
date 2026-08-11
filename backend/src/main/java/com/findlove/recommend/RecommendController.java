@@ -23,6 +23,6 @@ public class RecommendController {
 	public List<ProfileCardResponse> recommend(
 			@AuthenticationPrincipal Account me,
 			@RequestParam(defaultValue = "1") int limit) {
-		return recommendService.getRandomByGrade(me, limit);
+		return recommendService.getRandomMatch(me, limit);
 	}
 }

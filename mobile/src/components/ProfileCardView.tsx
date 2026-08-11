@@ -1,12 +1,6 @@
-import React, { useEffect, useRef } from 'react';
-import {
-  Animated,
-  ImageBackground,
-  StyleSheet,
-  Text,
-  View,
-} from 'react-native';
-import { LinearGradient } from 'expo-linear-gradient';
+import React, { useEffect, useState } from 'react';
+import { StyleSheet, Text, View } from 'react-native';
+import { Image } from 'expo-image';
 import { ProfileCard } from '../types';
 import { colors, spacing } from '../theme/colors';
 import { fonts, typography } from '../theme/typography';
@@ -16,84 +10,106 @@ type Props = {
 };
 
 const gradeLabel: Record<string, string> = {
-  BRONZE: 'Bronze',
-  SILVER: 'Silver',
-  GOLD: 'Gold',
+  BRONZE: '브론즈',
+  SILVER: '실버',
+  GOLD: '골드',
 };
 
 export function ProfileCardView({ profile }: Props) {
-  const fade = useRef(new Animated.Value(0)).current;
-  const rise = useRef(new Animated.Value(18)).current;
+  const [ready, setReady] = useState(!profile.photoUrl);
 
   useEffect(() => {
-    fade.setValue(0);
-    rise.setValue(18);
-    Animated.parallel([
-      Animated.timing(fade, { toValue: 1, duration: 420, useNativeDriver: true }),
-      Animated.timing(rise, { toValue: 0, duration: 420, useNativeDriver: true }),
-    ]).start();
-  }, [profile.id, fade, rise]);
-
-  const photo =
-    profile.photoUrl ||
-    'https://images.unsplash.com/photo-1529626455594-4ff0802cfb7e?w=800';
+    setReady(!profile.photoUrl);
+  }, [profile.id, profile.photoUrl]);
 
   return (
-    <Animated.View style={[styles.shell, { opacity: fade, transform: [{ translateY: rise }] }]}>
-      <ImageBackground source={{ uri: photo }} style={styles.image} imageStyle={styles.imageInner}>
-        <LinearGradient
-          colors={['transparent', 'rgba(28,20,24,0.15)', 'rgba(28,20,24,0.88)']}
-          style={styles.gradient}
-        >
-          <View style={styles.meta}>
-            <Text style={styles.name}>
-              {profile.nickname}, {profile.age}
-            </Text>
-            <Text style={styles.grade}>{gradeLabel[profile.grade] ?? profile.grade}</Text>
-            {!!profile.bio && <Text style={styles.bio}>{profile.bio}</Text>}
-          </View>
-        </LinearGradient>
-      </ImageBackground>
-    </Animated.View>
+    <View style={styles.shell}>
+      <View style={styles.photoWrap}>
+        {!ready && <View style={[styles.photo, styles.photoEmpty]} />}
+        {!!profile.photoUrl && (
+          <Image
+            key={profile.photoUrl}
+            source={{ uri: profile.photoUrl }}
+            style={[styles.photo, !ready && styles.photoHidden]}
+            contentFit="cover"
+            cachePolicy="memory-disk"
+            transition={0}
+            onLoad={() => setReady(true)}
+            onError={() => setReady(true)}
+          />
+        )}
+      </View>
+      <View style={styles.info}>
+        <Text style={styles.name}>{profile.nickname}</Text>
+        <Text style={styles.meta}>
+          {profile.age}세 · {gradeLabel[profile.grade] ?? profile.grade}
+        </Text>
+        {!!profile.mbti && <Text style={styles.mbti}>{profile.mbti}</Text>}
+        {!!profile.bio && (
+          <Text style={styles.bio} numberOfLines={6}>
+            {profile.bio}
+          </Text>
+        )}
+      </View>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
   shell: {
-    flex: 1,
-    borderRadius: 28,
+    flexDirection: 'row',
+    alignItems: 'stretch',
+    gap: spacing.md,
+    padding: spacing.md,
+    borderRadius: 24,
+    backgroundColor: 'rgba(255,248,246,0.08)',
+    minHeight: 220,
+  },
+  photoWrap: {
+    width: 132,
+    height: 176,
+    borderRadius: 16,
     overflow: 'hidden',
-    backgroundColor: colors.mist,
+    backgroundColor: 'rgba(255,255,255,0.12)',
   },
-  image: {
+  photo: {
+    width: 132,
+    height: 176,
+    borderRadius: 16,
+  },
+  photoEmpty: {
+    ...StyleSheet.absoluteFillObject,
+    backgroundColor: 'rgba(255,255,255,0.12)',
+  },
+  photoHidden: {
+    opacity: 0,
+    position: 'absolute',
+  },
+  info: {
     flex: 1,
-    justifyContent: 'flex-end',
-  },
-  imageInner: {
-    borderRadius: 28,
-  },
-  gradient: {
-    flex: 1,
-    justifyContent: 'flex-end',
-    padding: spacing.lg,
-  },
-  meta: {
+    justifyContent: 'center',
     gap: 6,
+    paddingVertical: 4,
   },
   name: {
     fontFamily: fonts.displayBold,
-    fontSize: 36,
+    fontSize: 30,
     color: colors.white,
   },
-  grade: {
+  meta: {
     ...typography.label,
     color: colors.blush,
-    textTransform: 'uppercase',
-    letterSpacing: 1.4,
+  },
+  mbti: {
+    ...typography.body,
+    color: colors.ivory,
+    letterSpacing: 1.2,
+    marginTop: 2,
   },
   bio: {
     ...typography.body,
-    color: 'rgba(255,248,246,0.92)',
-    marginTop: 4,
+    color: 'rgba(255,248,246,0.88)',
+    marginTop: 6,
+    lineHeight: 22,
   },
 });
