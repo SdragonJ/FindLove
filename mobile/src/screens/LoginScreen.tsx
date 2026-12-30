@@ -77,7 +77,6 @@ export function LoginScreen({ navigation }: Props) {
           <Pressable onPress={() => navigation.navigate('Signup')} style={styles.linkWrap}>
             <Text style={styles.link}>아직 계정이 없다면 회원가입</Text>
           </Pressable>
-          <Text style={styles.adminHint}>관리자: admin / admin</Text>
         </View>
       </KeyboardAvoidingView>
     </LinearGradient>
@@ -99,5 +98,4 @@ const styles = StyleSheet.create({
   apiHint: { ...typography.label, color: colors.inkSoft, fontSize: 11 },
   linkWrap: { alignItems: 'center', paddingVertical: spacing.sm },
   link: { ...typography.body, color: colors.roseDeep },
-  adminHint: { ...typography.label, textAlign: 'center', color: colors.inkSoft },
 });

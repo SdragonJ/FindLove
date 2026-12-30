@@ -36,14 +36,16 @@ public class DemoDataConfig {
 			MemberRepository memberRepository,
 			MemberPhotoRepository memberPhotoRepository,
 			PasswordEncoder passwordEncoder,
-			@Value("${findlove.upload-dir}") String uploadDir) {
+			@Value("${findlove.upload-dir}") String uploadDir,
+			@Value("${findlove.admin.password}") String adminPassword) {
 		return args -> {
 			Path photosDir = Paths.get(uploadDir).toAbsolutePath().normalize().resolve("photos");
 			Files.createDirectories(photosDir);
 
-			ensureAdmin(accountRepository, memberRepository, passwordEncoder);
+			ensureAdmin(accountRepository, memberRepository, passwordEncoder, adminPassword);
 
-			if (accountRepository.count() > 1) {
+			if (memberRepository.findAllWithAccount().stream()
+					.anyMatch(m -> m.getAccount().getRole() != AccountRole.ADMIN)) {
 				backfillJobResidence(memberRepository);
 				return;
 			}
@@ -170,13 +172,27 @@ public class DemoDataConfig {
 	private void ensureAdmin(
 			AccountRepository accountRepository,
 			MemberRepository memberRepository,
-			PasswordEncoder passwordEncoder) {
-		if (accountRepository.existsByLoginId("admin")) {
+			PasswordEncoder passwordEncoder,
+			String adminPassword) {
+		Account existing = accountRepository.findByLoginId("admin").orElse(null);
+		if (adminPassword.isBlank()) {
+			if (existing != null && passwordEncoder.matches("admin", existing.getPassword())) {
+				log.warn("관리자 비밀번호가 기본값입니다. ADMIN_PASSWORD 를 설정하면 실행할 때 바뀝니다.");
+			}
+			return;
+		}
+		if (existing != null) {
+			// 예전에 만든 계정도 설정한 비밀번호로 맞춤
+			if (!passwordEncoder.matches(adminPassword, existing.getPassword())) {
+				existing.setPassword(passwordEncoder.encode(adminPassword));
+				accountRepository.save(existing);
+				log.info("Admin password updated");
+			}
 			return;
 		}
 		Account admin = accountRepository.save(Account.builder()
 				.loginId("admin")
-				.password(passwordEncoder.encode("admin"))
+				.password(passwordEncoder.encode(adminPassword))
 				.role(AccountRole.ADMIN)
 				.build());
 		memberRepository.save(Member.builder()
@@ -187,7 +203,7 @@ public class DemoDataConfig {
 				.grade(Grade.GOLD)
 				.bio("FindLove 관리자")
 				.build());
-		log.info("Admin account created: admin / admin");
+		log.info("Admin account created: admin");
 	}
 
 	private void ensurePhotoFile(Path photosDir, String fileName, String sourceUrl) {

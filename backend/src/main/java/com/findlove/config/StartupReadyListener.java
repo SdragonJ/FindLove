@@ -22,7 +22,6 @@ public class StartupReadyListener {
 		System.out.println(" FindLove 백엔드 실행 완료!");
 		System.out.println(" API 주소 : http://localhost:" + port);
 		System.out.println(" 데모 로그인 : jun / demo1234");
-		System.out.println(" 관리자 로그인 : admin / admin");
 		System.out.println(" 이제 Expo(모바일)를 실행해도 됩니다.");
 		System.out.println("============================================================");
 		System.out.println();

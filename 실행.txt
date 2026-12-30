@@ -49,6 +49,13 @@ B. 다른 Wi-Fi / 모바일 데이터 (터널)
   - npx expo start --lan -c
 
 
+0) 비밀값 설정 (처음 한 번)
+---------------------------
+  backend/src/main/resources/application-secret.example.yml 을
+  같은 폴더에 application-secret.yml 로 복사한 뒤 값을 채우세요.
+  (이 파일은 git에 올라가지 않습니다)
+
+
 1) 백엔드 실행
 --------------
 방법 A — 터미널
@@ -67,7 +74,7 @@ B. 다른 Wi-Fi / 모바일 데이터 (터널)
 
 데모 계정
   일반: jun / demo1234
-  관리자: admin / admin
+  관리자: admin / (ADMIN_PASSWORD 설정값)
 
 DB: mysql 프로파일 (findlove / findlove / 1234)
 

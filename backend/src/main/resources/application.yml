@@ -3,6 +3,9 @@ spring:
     name: FindLove
   profiles:
     active: mysql
+  config:
+    # 비밀값 파일 (git에 올리지 않음). application-secret.example.yml 참고
+    import: optional:classpath:application-secret.yml
   servlet:
     multipart:
       max-file-size: 10MB
@@ -18,8 +21,12 @@ findlove:
   upload-dir: uploads
   upload-url-prefix: /uploads
   jwt:
-    secret: FindLoveDevSecretKeyMustBeAtLeast256BitsLongForHS256Algorithm!!
+    # 비어 있으면 실행할 때마다 임시 키를 만듭니다 (재시작하면 다시 로그인)
+    secret: ${JWT_SECRET:}
     expiration-ms: 604800000
+  admin:
+    # 비어 있으면 관리자 계정을 만들지 않습니다
+    password: ${ADMIN_PASSWORD:}
 
 ---
 spring:

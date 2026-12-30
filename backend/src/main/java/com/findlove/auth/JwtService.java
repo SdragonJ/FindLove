@@ -6,11 +6,15 @@ import io.jsonwebtoken.security.Keys;
 import java.nio.charset.StandardCharsets;
 import java.util.Date;
 import javax.crypto.SecretKey;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 @Service
 public class JwtService {
+
+	private static final Logger log = LoggerFactory.getLogger(JwtService.class);
 
 	private final SecretKey key;
 	private final long expirationMs;
@@ -18,7 +22,12 @@ public class JwtService {
 	public JwtService(
 			@Value("${findlove.jwt.secret}") String secret,
 			@Value("${findlove.jwt.expiration-ms}") long expirationMs) {
-		this.key = Keys.hmacShaKeyFor(secret.getBytes(StandardCharsets.UTF_8));
+		if (secret.isBlank()) {
+			this.key = Jwts.SIG.HS256.key().build();
+			log.warn("JWT_SECRET 이 없어 임시 키를 사용합니다. 재시작하면 기존 토큰은 만료됩니다.");
+		} else {
+			this.key = Keys.hmacShaKeyFor(secret.getBytes(StandardCharsets.UTF_8));
+		}
 		this.expirationMs = expirationMs;
 	}
 

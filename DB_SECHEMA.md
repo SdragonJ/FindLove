@@ -22,7 +22,7 @@ accounts (1) ── (1) members (1) ── (N) member_photos
 | role | VARCHAR | `USER` / `ADMIN` |
 | created_at | TIMESTAMP | |
 
-관리자 시드: `admin` / `admin` (`ADMIN`)
+관리자 시드: `admin` (`ADMIN`), 비밀번호는 `ADMIN_PASSWORD` 설정값
 
 ---
 

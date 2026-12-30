@@ -33,14 +33,14 @@
 
 - 로그인: 이메일 → **아이디/비밀번호**
 - 회원가입: 아이디, 비밀번호, 성별, 자기소개, 사진 업로드
-- 관리자 `admin`/`admin` → 회원 목록·수정
+- 관리자 `admin` 계정 → 회원 목록·수정
 - `POST /api/uploads/photo`, Admin API
 - 기본 프로파일 `mysql` (findlove / findlove / 1234)
 
 ### 테스트
 
 - 일반: `jun` / `demo1234`
-- 관리자: `admin` / `admin`
+- 관리자: `admin` / 비밀번호는 `ADMIN_PASSWORD` 설정값
 - 백엔드 재시작 후 Expo Reload
 
 ---

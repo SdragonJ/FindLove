@@ -28,7 +28,7 @@ Base URL: `http://localhost:8090`
 { "loginId": "jun", "password": "demo1234" }
 ```
 
-관리자: `admin` / `admin`
+관리자: `admin` / 비밀번호는 `ADMIN_PASSWORD` 설정값
 
 **Response**
 
