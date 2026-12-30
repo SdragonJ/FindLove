@@ -44,7 +44,7 @@ FindLove/
 - [x] `accounts` / `members` / `member_photos` 분리
 - [x] 등급·이성 랜덤 추천 + 홈 카드 UI
 - [x] 로컬 사진 폴더 서빙 (`/uploads/**`)
-- [ ] 사진 업로드 API
+- [x] 사진 업로드 API (`POST /api/uploads/photo`)
 - [ ] 좋아요 / 매칭 / 채팅
 - [ ] MBTI·성격 필터
 - [ ] 스토어·클라우드 배포
@@ -64,7 +64,7 @@ npm start
 ```
 
 - API: `http://localhost:8090`
-- 데모: `jun@findlove.app` / `demo1234`
+- 데모: 아이디 `jun` / 비밀번호 `demo1234`
 - 폰: Expo Go QR 스캔 (같은 Wi-Fi, `env.ts`에 PC IP)
 
 ## 관련
